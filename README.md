@@ -17,5 +17,18 @@ With Internship Tracker, you can easily monitor the status of each application, 
 - Bootstrap
 - HTMX
 
+## Web push setup
+
+Install the project dependencies, then generate a VAPID key pair:
+
+```bash
+python manage.py webpush_generate_vapid_keypair
+```
+
+Set `WEBPUSH_VAPID_PUBLIC_KEY`, `WEBPUSH_VAPID_PRIVATE_KEY`, and
+`WEBPUSH_VAPID_ADMIN_EMAIL` in the environment used to run Django. Apply the
+database migrations with `python manage.py migrate`. Push subscriptions require
+HTTPS in deployed environments; browsers also allow `localhost` for development.
+
 ## Plan for future development
 

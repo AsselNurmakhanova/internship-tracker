@@ -1,4 +1,4 @@
-from django.urls import path
+from django.urls import path, include
 from . import views
 
 urlpatterns = [
@@ -11,4 +11,6 @@ urlpatterns = [
     path('internships/<int:pk>/delete/', views.delete_internship, name='delete_internship'),
     path('profile/', views.edit_profile, name='edit_profile'),
     path('logout/', views.logout_page, name='logout'),
+    path('webpush/', include('webpush.urls')),
+    path('send-notification/', views.send_test_notification, name='send_notification'),
 ]

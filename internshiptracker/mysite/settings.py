@@ -9,8 +9,10 @@ https://docs.djangoproject.com/en/6.1/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
-import os 
+import base64
+import os
 from pathlib import Path
+from cryptography.hazmat.primitives import serialization
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -38,6 +40,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'accounts',
+    'webpush',
 ]
 
 MIDDLEWARE = [
@@ -131,4 +134,24 @@ MAILERS = {
     'default': {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
+}
+
+vapid_public_key = os.environ.get("WEBPUSH_VAPID_PUBLIC_KEY", "")
+vapid_public_key_path = BASE_DIR / "public_key.pem"
+if not vapid_public_key and vapid_public_key_path.is_file():
+    public_key = serialization.load_pem_public_key(vapid_public_key_path.read_bytes())
+    public_key_bytes = public_key.public_bytes(
+        serialization.Encoding.X962,
+        serialization.PublicFormat.UncompressedPoint,
+    )
+    vapid_public_key = base64.urlsafe_b64encode(public_key_bytes).decode("ascii").rstrip("=")
+
+vapid_private_key_path = BASE_DIR / "private_key.pem"
+WEBPUSH_SETTINGS = {
+    "VAPID_PUBLIC_KEY": vapid_public_key,
+    "VAPID_PRIVATE_KEY": os.environ.get(
+        "WEBPUSH_VAPID_PRIVATE_KEY",
+        str(vapid_private_key_path) if vapid_private_key_path.is_file() else "",
+    ),
+    "VAPID_ADMIN_EMAIL": os.environ.get("WEBPUSH_VAPID_ADMIN_EMAIL", ""),
 }

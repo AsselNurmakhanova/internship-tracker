@@ -61,6 +61,9 @@ cover/
 local_settings.py
 db.sqlite3
 db.sqlite3-journal
+/internshiptracker/staticfiles/
+/internshiptracker/private_key.pem
+/internshiptracker/public_key.pem
 
 # Flask stuff:
 instance/
