@@ -17,11 +17,45 @@ With Internship Tracker, you can easily monitor the status of each application, 
 - Bootstrap
 - HTMX
 
+<<<<<<< HEAD
 ## Push notifications
 
 Install the requirements and generate a VAPID key pair from the `internshiptracker` directory with `vapid --gen`. This creates `private_key.pem` and `public_key.pem`, which are ignored by Git. Set `WEBPUSH_VAPID_ADMIN_EMAIL` in the environment, then run `python manage.py migrate` from the same directory.
 
 The home-page button asks for browser permission, saves the subscription, and displays a confirmation notification. Service workers require HTTPS, except on `localhost`.
+=======
+## How to start?
+
+1. Create and install virtual environment
+```bash
+python -m venv .venv
+```
+
+```bash
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+```
+
+```bash
+.\.venv\Scripts\Activate.ps1
+```
+2. Install requirements
+```bash
+pip install -r requirements.txt
+```
+3. Generate vapid keys 
+```bash
+npx web-push generate-vapid-keys
+```
+```bash
+```
+
+```bash
+```
+```bash
+python manage.py runserver
+```
+
+>>>>>>> 693489d0e55a25147fbea1260babf206ca0046ce
 
 ## Plan for future development
-
+- mobile

@@ -136,16 +136,33 @@ MAILERS = {
     },
 }
 
+<<<<<<< HEAD
 vapid_public_key = os.environ.get('WEBPUSH_VAPID_PUBLIC_KEY', '')
 public_key_path = BASE_DIR / 'public_key.pem'
 if not vapid_public_key and public_key_path.is_file():
     public_key = serialization.load_pem_public_key(public_key_path.read_bytes())
     public_key_bytes = public_key.public_bytes(
+=======
+vapid_private_key_path = BASE_DIR / "private_key.pem"
+vapid_private_key = os.environ.get(
+    "WEBPUSH_VAPID_PRIVATE_KEY",
+    str(vapid_private_key_path) if vapid_private_key_path.is_file() else "",
+)
+vapid_public_key = os.environ.get("WEBPUSH_VAPID_PUBLIC_KEY", "")
+
+if not vapid_public_key and vapid_private_key_path.is_file():
+    private_key = serialization.load_pem_private_key(
+        vapid_private_key_path.read_bytes(),
+        password=None,
+    )
+    public_key_bytes = private_key.public_key().public_bytes(
+>>>>>>> 693489d0e55a25147fbea1260babf206ca0046ce
         serialization.Encoding.X962,
         serialization.PublicFormat.UncompressedPoint,
     )
     vapid_public_key = base64.urlsafe_b64encode(public_key_bytes).decode('ascii').rstrip('=')
 
+<<<<<<< HEAD
 private_key_path = BASE_DIR / 'private_key.pem'
 WEBPUSH_SETTINGS = {
     'VAPID_PUBLIC_KEY': vapid_public_key,
@@ -155,3 +172,10 @@ WEBPUSH_SETTINGS = {
     ),
     'VAPID_ADMIN_EMAIL': os.environ.get('WEBPUSH_VAPID_ADMIN_EMAIL', ''),
 }
+=======
+WEBPUSH_SETTINGS = {
+    "VAPID_PUBLIC_KEY": vapid_public_key,
+    "VAPID_PRIVATE_KEY": vapid_private_key,
+    "VAPID_ADMIN_EMAIL": os.environ.get("WEBPUSH_VAPID_ADMIN_EMAIL", ""),
+}
+>>>>>>> 693489d0e55a25147fbea1260babf206ca0046ce
