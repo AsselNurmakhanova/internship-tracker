@@ -3,14 +3,17 @@ from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
+from django.conf import settings
 from django.db.models import Q
-from django.views.decorators.http import require_POST, require_http_methods
+from django.views.decorators.http import require_POST, require_http_methods, require_GET
 from .forms import InternshipForm, UserProfileForm
 from .models import Internship
-from webpush import send_user_notification
 
+@require_GET
 def home(request):
-    return render(request, 'home.html')
+    webpush_settings = getattr(settings, 'WEBPUSH_SETTINGS', {})
+    vapid_key = webpush_settings.get('VAPID_PUBLIC_KEY')
+    return render(request, 'home.html', {'user': request.user, 'vapid_key': vapid_key})
 
 def login_page(request):
     if request.method == "POST":
@@ -154,18 +157,3 @@ def edit_profile(request):
         form = UserProfileForm(instance=request.user)
 
     return render(request, 'profile_edit.html', {'form': form})
-
-@login_required
-def send_test_notification(request):
-    payload = {
-        "head": "Welcome!",
-        "body": "This is a notification :3",
-        "icon": "https://i.imgur.com/dRDxiCQ.png",
-        "url": "https://www.google.com/goto?url=CAESZgHEIkXX-Kjpv9DV5vfjHm0Zw7snV9plgBw1sZD9BI7FM8VbVoNHF47bCvqUm8UAd0FiziqrPNsymYHwFZjXFcdz4BcX7jjiRQPgDIEx_53YjZ6LKVmK4moCehXfGZONJnmycYmN1g&gsessionid=aABXnbdwHo2Pfb3FBOhLudHMD0x34gO8z6tNvNPA3DgmFNRFB_UqwQ"
-    }
-    send_user_notification(
-        user=request.user,
-        payload=payload,
-        ttl=1000
-    )
-    return redirect('main')

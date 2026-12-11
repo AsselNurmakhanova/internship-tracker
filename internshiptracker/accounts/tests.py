@@ -1,7 +1,42 @@
-from django.test import TestCase
+import json
+
+from django.test import TestCase, override_settings
 from django.contrib.auth.models import User
 from django.urls import reverse
+from webpush.models import PushInformation
 from .models import Internship
+
+
+class WebPushSetupTests(TestCase):
+	@override_settings(WEBPUSH_SETTINGS={'VAPID_PUBLIC_KEY': 'test-public-key'})
+	def test_home_renders_notification_button_and_vapid_key(self):
+		response = self.client.get(reverse('home'))
+
+		self.assertEqual(response.status_code, 200)
+		self.assertContains(response, 'id="enable-notifications"')
+		self.assertContains(response, 'name="vapid-key" content="test-public-key"')
+
+	def test_service_worker_is_served_from_site_root(self):
+		response = self.client.get('/sw.js')
+
+		self.assertEqual(response.status_code, 200)
+		self.assertIn('javascript', response['Content-Type'])
+		self.assertContains(response, "addEventListener('push'")
+
+	def test_anonymous_browser_subscription_is_saved_to_its_group(self):
+		response = self.client.post('/webpush/save_information', data=json.dumps({
+			'status_type': 'subscribe',
+			'subscription': {
+				'endpoint': 'https://push.example.test/subscription',
+				'keys': {'auth': 'auth-key', 'p256dh': 'public-key'},
+			},
+			'browser': 'test browser',
+			'user_agent': 'test user agent',
+			'group': 'test-browser-group',
+		}), content_type='application/json')
+
+		self.assertEqual(response.status_code, 201)
+		self.assertTrue(PushInformation.objects.filter(group__name='test-browser-group').exists())
 
 
 class InternshipDashboardTests(TestCase):

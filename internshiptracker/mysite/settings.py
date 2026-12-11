@@ -9,8 +9,8 @@ https://docs.djangoproject.com/en/6.1/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
-import base64
 import os
+import base64
 from pathlib import Path
 from cryptography.hazmat.primitives import serialization
 
@@ -58,7 +58,7 @@ ROOT_URLCONF = 'mysite.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [os.path.join(BASE_DIR, 'templates')],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -136,22 +136,22 @@ MAILERS = {
     },
 }
 
-vapid_public_key = os.environ.get("WEBPUSH_VAPID_PUBLIC_KEY", "")
-vapid_public_key_path = BASE_DIR / "public_key.pem"
-if not vapid_public_key and vapid_public_key_path.is_file():
-    public_key = serialization.load_pem_public_key(vapid_public_key_path.read_bytes())
+vapid_public_key = os.environ.get('WEBPUSH_VAPID_PUBLIC_KEY', '')
+public_key_path = BASE_DIR / 'public_key.pem'
+if not vapid_public_key and public_key_path.is_file():
+    public_key = serialization.load_pem_public_key(public_key_path.read_bytes())
     public_key_bytes = public_key.public_bytes(
         serialization.Encoding.X962,
         serialization.PublicFormat.UncompressedPoint,
     )
-    vapid_public_key = base64.urlsafe_b64encode(public_key_bytes).decode("ascii").rstrip("=")
+    vapid_public_key = base64.urlsafe_b64encode(public_key_bytes).decode('ascii').rstrip('=')
 
-vapid_private_key_path = BASE_DIR / "private_key.pem"
+private_key_path = BASE_DIR / 'private_key.pem'
 WEBPUSH_SETTINGS = {
-    "VAPID_PUBLIC_KEY": vapid_public_key,
-    "VAPID_PRIVATE_KEY": os.environ.get(
-        "WEBPUSH_VAPID_PRIVATE_KEY",
-        str(vapid_private_key_path) if vapid_private_key_path.is_file() else "",
+    'VAPID_PUBLIC_KEY': vapid_public_key,
+    'VAPID_PRIVATE_KEY': os.environ.get(
+        'WEBPUSH_VAPID_PRIVATE_KEY',
+        str(private_key_path) if private_key_path.is_file() else '',
     ),
-    "VAPID_ADMIN_EMAIL": os.environ.get("WEBPUSH_VAPID_ADMIN_EMAIL", ""),
+    'VAPID_ADMIN_EMAIL': os.environ.get('WEBPUSH_VAPID_ADMIN_EMAIL', ''),
 }

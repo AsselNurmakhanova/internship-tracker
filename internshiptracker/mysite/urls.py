@@ -24,6 +24,7 @@ from django.conf.urls.static import static
 urlpatterns = [
     path('', home, name="home"),
     path("admin/", admin.site.urls),
+    path('webpush/', include('webpush.urls')),
     path('', include('accounts.urls')),
     path('login/', login_page, name='login'), 
     path('signup/', signup_page, name='signup'), 
